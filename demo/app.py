@@ -4,7 +4,7 @@ trn2 at once: the original 1.3B student, the distilled 1.3B student, and the 14B
 python3 demo/app.py            # then open http://127.0.0.1:8765
 
 Each server is SGLang Diffusion with the sglang-neuron plugin (OpenAI videos API) on a trn2 pod, listening on the
-ClusterIP Service (k8s/*-deploy.yaml). The app reaches each one through kubectl port-forward, which binds
+ClusterIP Service (*-deploy.yaml). The app reaches each one through kubectl port-forward, which binds
 127.0.0.1 on this machine:
     kubectl port-forward svc/wan-distill-serve-wan21-1p3b 30001:30000            # 1.3B original, 8 chips
     kubectl port-forward svc/wan-distill-serve-wan21-1p3b-distilled 30002:30000  # 1.3B distilled, 8 chips

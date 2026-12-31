@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs inside the sglang-neuron image on a trn2.48xlarge: install the plugin at the pinned commit with the Wan2.1
 # patch, download the checkpoint to the node cache, and serve it with SGLang Diffusion's OpenAI videos API on the
-# address in SERVE_HOST (k8s/*-deploy.yaml: the pod address behind a ClusterIP Service).
+# address in SERVE_HOST (*-deploy.yaml: the pod address behind a ClusterIP Service).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 git clone -q -b "$PLUGIN_BRANCH" "$PLUGIN_REPO" /tmp/sglang-neuron

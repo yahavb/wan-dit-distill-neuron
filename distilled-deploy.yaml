@@ -1,4 +1,4 @@
-# Demo, distilled student: the 1.3B pipeline with the transformer from k8s/train-job.yaml swapped in. Same serving as
+# Demo, distilled student: the 1.3B pipeline with the transformer from train-job.yaml swapped in. Same serving as
 # the original student (8 chips, CFG 2 x TP 4). Runs on the training node, where the trained weights are.
 ---
 apiVersion: apps/v1
