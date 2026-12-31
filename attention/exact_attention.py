@@ -2,7 +2,7 @@
 
 Use instead of ``F.scaled_dot_product_attention`` when training on torch-neuronx: for query lengths that divide by
 128 that op runs an NKI flash kernel in reduced precision, even for float32 inputs, and its gradients drift by up to
-9% once attention is sharp (see checks/sdpa_precision.py). This module is exact and holds at most one
+9% once attention is sharp (https://github.com/aws-neuron/torch-neuronx/issues/1088, repro in checks/sdpa_precision.py). This module is exact and holds at most one
 ``[B, H, chunk, Lk]`` score tensor at a time, in forward and in backward.
 
     out = chunked_attention(q, k, v, q_chunk=1024)   # q, k, v: [B, H, L, D]

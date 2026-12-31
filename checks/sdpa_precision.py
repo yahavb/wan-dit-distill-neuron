@@ -4,6 +4,7 @@ Run twice: as is, and with TORCH_NEURONX_ENABLE_NKI_SDPA=0. Prints the relative 
 q/k/v gradients for query lengths that divide by 128 (512, 1024) and one that does not (1560), at soft and
 sharp attention (logit standard deviation 1, 10, 30).
 """
+# Repro for https://github.com/aws-neuron/torch-neuronx/issues/1088
 import os
 
 import torch

@@ -70,6 +70,8 @@ model and recipe in `torchtitan/` are copied into it at start.
 - `torchtitan/`: the Wan2.1 model, flow-matching trainer, validator and recipe for TorchTitan, with unit tests.
 - `patches/`: the sglang-neuron patches (admit Wan2.1, save teacher latents) and one TorchTitan checkpoint fix.
 - `demo/`: the three-column web app and a side-by-side render script.
-- `attention/exact_attention.py`: the exact attention used in training.
-- `checks/`: the SDPA precision check, per-op gradient checks and the finite-difference descent check.
+- `attention/exact_attention.py`: the exact attention used in training, the workaround for
+  [aws-neuron/torch-neuronx#1088](https://github.com/aws-neuron/torch-neuronx/issues/1088) (float32 attention gradients
+  off by up to 9% on the NKI flash path).
+- `checks/`: the SDPA precision check from that issue, per-op gradient checks and the finite-difference descent check.
 - `docs/results/`: convergence numbers, scoring logs and the figure.
