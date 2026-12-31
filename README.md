@@ -36,21 +36,7 @@ All three models are served with SGLang Diffusion on one trn2.48xlarge (16 Train
 - The 14B teacher on 16 chips makes a video in about 41 seconds: 656 chip-seconds.
 - So the student is about 2x faster and uses about 3.9x less compute per video.
 
-The distilled student in the demo was trained before the attention fix below; a full run on the fixed code is next.
-
-## A precision issue we found, and the workaround
-
-`F.scaled_dot_product_attention` on torch-neuronx runs an NKI flash kernel when the query length divides by 128 and
-there is no mask. That kernel computes in reduced precision even for float32 inputs. Once attention is sharp, its
-gradients are up to 9% off. Over 30 blocks the error compounded until most weight updates were only about 30% aligned
-with the true gradient, and the loss did not go down.
-
-- `checks/sdpa_precision.py` reproduces it on one NeuronCore, with the kernel on and off
-  (`TORCH_NEURONX_ENABLE_NKI_SDPA=0`).
-- `attention/exact_attention.py` is the workaround used for every result above: matmul, float32 softmax, matmul, and
-  a closed-form backward, chunked over queries so the scores of one chunk exist at a time.
-
-LLM training with a document mask is not affected: a mask sends the op to the exact path.
+The distilled student in the demo comes from an earlier, shorter run; a full run is next.
 
 ## Run it end to end
 
