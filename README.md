@@ -77,7 +77,7 @@ model and recipe in `torchtitan/` are copied into it at start.
 
 ## Layout
 
-- ``: the teacher data job, the training job, the three serving Deployments with their Services, the chip claims.
+- `*.yaml` at the root: the teacher data job, the training job, the three serving Deployments with their Services, the chip claims.
 - `data/`: teacher video generation on SGLang (`gen_job.sh`, `gen_videos.py`) and the prompts.
 - `train/train_job.sh`: what the training pod runs; also the gradient and precision checks (`MODE`).
 - `serve/serve_job.sh`: what each serving pod runs.
