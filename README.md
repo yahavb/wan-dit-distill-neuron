@@ -1,8 +1,8 @@
 # Distilling a video DiT on AWS Trainium with TorchTitan, in native PyTorch
 
-https://github.com/yahavb/wan-dit-distill-neuron/raw/main/docs/media/teaser.mp4
+![Teaser: three models, same prompt, on trn2](docs/media/teaser.gif)
 
-[Teaser video](docs/media/teaser.mp4): the same prompt and seed sent to three models served with SGLang on trn2. The
+[Full-quality video](docs/media/teaser.mp4): the same prompt and seed sent to three models served with SGLang on trn2. The
 waits are shown 6 times faster.
 
 This repo shows a video diffusion transformer (DiT) distilled on AWS Trainium (trn2) with TorchTitan and
