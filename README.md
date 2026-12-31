@@ -11,8 +11,9 @@ generated for three gravity scenes: tea poured from a kettle, a basketball dribb
 
 - **The stack trains a 1.3B DiT end to end on one trn2.48xlarge**: 64 ranks, FSDP2, bf16 compute with fp32 gradient
   reduction, full attention over 32,760 video tokens per sample in 1024-query chunks.
-- **The training converges.** Fixed-noise flow-matching loss on the training video when the student memorizes one
-  tea video: 0.0809, 0.0818, 0.0773, 0.0718, 0.0690 at steps 1, 10, 20, 30, 40, while the loss on held-out videos rises
+- **The training converges on a quick memorization test.** This is a deliberately small check, sized for fast
+  iteration (hours, not days), that the stack trains correctly; it is not the full distillation run. Fixed-noise
+  flow-matching loss on the training video when the student memorizes one tea video: 0.0809, 0.0818, 0.0773, 0.0718, 0.0690 at steps 1, 10, 20, 30, 40, while the loss on held-out videos rises
   from 0.0935 to 0.1217. With 8 videos the training loss falls steadily, 4% in 60 steps.
 
 ![Convergence on trn2](docs/results/convergence.svg)
