@@ -52,8 +52,38 @@ with the true gradient, and the loss did not go down.
 
 LLM training with a document mask is not affected: a mask sends the op to the exact path.
 
+## Run it end to end
+
+You need an EKS cluster with trn2.48xlarge nodes, the Neuron DRA driver, and a Hugging Face token. Everything runs on
+SGLang Diffusion (with the sglang-neuron plugin) or TorchTitan on Neuron; nothing runs on CPU.
+
+1. Create the secret and the chip claims: `kubectl create secret generic hf-token --from-literal=HF_TOKEN=...`, then
+   `kubectl apply -f k8s/neuron-claims.yaml`. Add a `github-token` secret only if this repo or your TorchTitan fork is
+   private.
+2. Pick one node for the data, training and distilled server (they share its disk):
+   `kubectl label node <node> wan-distill/data=true`.
+3. Make the teacher data: `kubectl apply -f k8s/teacher-data-job.yaml`. The 14B renders 3 prompts x 64 seeds on 16
+   chips, about 41 s each.
+4. Train the student: `kubectl apply -f k8s/train-job.yaml`. It runs 200 steps at learning rate 1e-5 and checks the
+   validation loss every 50 steps.
+5. Serve the three models: `kubectl apply -f k8s/base-deploy.yaml -f k8s/distilled-deploy.yaml -f k8s/teacher-deploy.yaml`.
+   Each is a Deployment plus a ClusterIP Service, reachable only from inside the cluster.
+6. Run the demo on your machine:
+   `kubectl port-forward svc/wan-distill-serve-wan21-1p3b 30001:30000`, the same for `-distilled` on 30002 and
+   `wan21-14b` on 30003, then `python3 demo/app.py` and open http://127.0.0.1:8765.
+
+The training job needs a TorchTitan Neuron fork with the recipes API (`TT_REPO` in `k8s/train-job.yaml`). The Wan2.1
+model and recipe in `torchtitan/` are copied into it at start.
+
 ## Layout
 
+- `k8s/`: the teacher data job, the training job, the three serving Deployments with their Services, the chip claims.
+- `data/`: teacher video generation on SGLang (`gen_job.sh`, `gen_videos.py`) and the prompts.
+- `train/train_job.sh`: what the training pod runs; also the gradient and precision checks (`MODE`).
+- `serve/serve_job.sh`: what each serving pod runs.
+- `torchtitan/`: the Wan2.1 model, flow-matching trainer, validator and recipe for TorchTitan, with unit tests.
+- `patches/`: the sglang-neuron patches (admit Wan2.1, save teacher latents) and one TorchTitan checkpoint fix.
+- `demo/`: the three-column web app and a side-by-side render script.
 - `attention/exact_attention.py`: the exact attention used in training.
-- `checks/sdpa_precision.py`: the precision check.
+- `checks/`: the SDPA precision check, per-op gradient checks and the finite-difference descent check.
 - `docs/results/`: convergence numbers, scoring logs and the figure.

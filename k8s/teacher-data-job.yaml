@@ -1,0 +1,65 @@
+# Step 1: the 14B teacher makes the training data. 3 gravity prompts x 64 seeds = 192 videos, saved as latents plus
+# text embeddings on the node's disk (/opt/wan-distill/wan/videos/wan21-14b-gravity3). Whole trn2.48xlarge, 16 chips.
+# Runs on the node labelled wan-distill/data=true; training and the distilled server read the same node's disk.
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: wan-distill-gen-wan21-14b-gravity3, namespace: default}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: wan-distill-gen, model: wan21-14b-gravity3}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {node.kubernetes.io/instance-type: trn2.48xlarge, wan-distill/data: "true"}
+      resourceClaims:
+        - {name: neuron, resourceClaimTemplateName: xxl-lnc2}
+      containers:
+        - name: gen
+          image: public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              git clone -q "https://${GITHUB_TOKEN:+x-access-token:$GITHUB_TOKEN@}github.com/$REPO.git" /tmp/repo
+              unset GITHUB_TOKEN
+              git -C /tmp/repo checkout -q "$REPO_REF"
+              exec bash /tmp/repo/data/gen_job.sh
+          securityContext: {capabilities: {add: ["SYS_NICE"]}}
+          resources:
+            claims: [{name: neuron}]
+            requests: {cpu: 64, memory: 400Gi, ephemeral-storage: 40Gi}
+            limits: {cpu: 180, memory: 1500Gi, ephemeral-storage: 80Gi}
+          volumeMounts:
+            - {name: node-cache, mountPath: /cache}
+            - {name: dshm, mountPath: /dev/shm}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
+            - {name: TORCH_DEVICE_BACKEND_AUTOLOAD, value: "0"}
+            - {name: SGLANG_NEURON_WAN_VAE_PATCH_PARALLEL_SIZE, value: "16"}
+            - {name: SGLANG_NEURON_ALLOW_WAN21, value: "1"}
+            - {name: HF_HOME, value: "/cache/hf"}
+            - {name: PLUGIN_REPO, value: "PLUGINyahavb/wan-dit-distill-neuron"}
+            - {name: PLUGIN_BRANCH, value: "vision"}
+            - {name: PLUGIN_REF, value: "cc88cec"}
+            - {name: MODEL_ID, value: "Wan-AI/Wan2.1-T2V-14B-Diffusers"}
+            - {name: NAME, value: "wan21-14b-gravity3"}
+            - {name: CACHE_KEY, value: "wan21-14b"}
+            - {name: SEEDS, value: "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63"}
+            - {name: PROMPTS, value: "gravity3"}
+            - {name: SAVE_LATENTS, value: "1"}
+            - {name: STEPS, value: "50"}
+            - {name: GUIDANCE, value: "5.0"}
+            - {name: TP, value: "4"}
+            - {name: REPO, value: "yahavb/wan-dit-distill-neuron"}
+            - {name: REPO_REF, value: "main"}
+            - name: GITHUB_TOKEN
+              valueFrom: {secretKeyRef: {name: github-token, key: GITHUB_TOKEN, optional: true}}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - {name: node-cache, hostPath: {path: /opt/wan-distill, type: DirectoryOrCreate}}
+        - {name: dshm, emptyDir: {medium: Memory, sizeLimit: 64Gi}}

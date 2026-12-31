@@ -1,0 +1,22 @@
+--- a/sglang_neuron/diffusion/models/wan2_2/checkpoint.py
++++ b/sglang_neuron/diffusion/models/wan2_2/checkpoint.py
+@@ -22,9 +22,17 @@
+     index = read_model_index(model_path)
+     entry = index.get("transformer_2")
+     has_second_expert = isinstance(entry, (list, tuple)) and len(entry) == 2 and entry[1]
++    # SGLANG_NEURON_ALLOW_WAN21=1 also takes a Wan2.1 T2V checkpoint (one expert, same DiT blocks,
++    # VAE and umT5 as A14B): the Neuron model then runs ``transformer`` at every step.
++    import os
++
++    wan21_t2v = (
++        os.environ.get("SGLANG_NEURON_ALLOW_WAN21") == "1"
++        and not has_second_expert
++        and index.get("_class_name") == "WanPipeline"
++    )
+     return (
+-        bool(has_second_expert)
+-        and index.get("boundary_ratio") is not None
++        (bool(has_second_expert) and index.get("boundary_ratio") is not None or wan21_t2v)
+         and not index.get("expand_timesteps", False)
+         and index.get("_class_name") in WAN22_A14B_CLASS_NAMES
+         and (class_name is None or index.get("_class_name") == class_name)

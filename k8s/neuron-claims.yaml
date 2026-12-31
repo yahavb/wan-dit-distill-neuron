@@ -1,0 +1,44 @@
+# Neuron DRA claim templates used by the jobs and servers: N Trainium2 chips from one connected group on a
+# trn2.48xlarge, at LNC2 (2 physical cores per logical core, 4 logical cores per chip). Needs the Neuron DRA driver.
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata: {name: xl-lnc2, namespace: default}
+spec:
+  spec:
+    devices:
+      requests:
+        - name: neurons
+          exactly:
+            deviceClassName: neuron.aws.com
+            allocationMode: ExactCount
+            count: 8
+            selectors: [{cel: {expression: "device.attributes['neuron.aws.com'].instanceType == 'trn2.48xlarge'"}}]
+      constraints:
+        - {requests: [neurons], matchAttribute: resource.aws.com/devicegroup8_id}
+      config:
+        - requests: [neurons]
+          opaque:
+            driver: neuron.aws.com
+            parameters: {apiVersion: neuron.aws.com/v1, kind: NeuronConfig, logicalNeuronCore: 2}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata: {name: xxl-lnc2, namespace: default}
+spec:
+  spec:
+    devices:
+      requests:
+        - name: neurons
+          exactly:
+            deviceClassName: neuron.aws.com
+            allocationMode: ExactCount
+            count: 16
+            selectors: [{cel: {expression: "device.attributes['neuron.aws.com'].instanceType == 'trn2.48xlarge'"}}]
+      constraints:
+        - {requests: [neurons], matchAttribute: resource.aws.com/devicegroup16_id}
+      config:
+        - requests: [neurons]
+          opaque:
+            driver: neuron.aws.com
+            parameters: {apiVersion: neuron.aws.com/v1, kind: NeuronConfig, logicalNeuronCore: 2}

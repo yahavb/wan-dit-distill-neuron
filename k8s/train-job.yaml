@@ -1,0 +1,80 @@
+# Step 2: fine-tune the 1.3B student with flow matching on the teacher's latents. TorchTitan, FSDP2 over 64 ranks on
+# one trn2.48xlarge (16 chips, LNC2). Seeds 0, 22 and 44 of each prompt are held out for validation. Output:
+# /opt/wan-distill/wan/train-runs/distill/diffusers_transformer on the same node, which the distilled server loads.
+# TT_REPO must be a TorchTitan Neuron fork with the recipes API; the Wan2.1 model and recipe come from this repo.
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: wan-distill-train-distill, namespace: default}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: wan-distill-train}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {node.kubernetes.io/instance-type: trn2.48xlarge, wan-distill/data: "true"}
+      resourceClaims:
+        - {name: neuron, resourceClaimTemplateName: xxl-lnc2}
+      containers:
+        - name: train
+          image: public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              git clone -q "https://${GITHUB_TOKEN:+x-access-token:$GITHUB_TOKEN@}github.com/$REPO.git" /tmp/repo
+              git -C /tmp/repo checkout -q "$REPO_REF"
+              echo "PROVENANCE repo $(git -C /tmp/repo rev-parse --short HEAD)"
+              exec bash /tmp/repo/train/train_job.sh
+          securityContext: {capabilities: {add: ["SYS_NICE"]}}
+          resources:
+            claims: [{name: neuron}]
+            requests: {cpu: 64, memory: 400Gi, ephemeral-storage: 100Gi}
+            limits: {cpu: 180, memory: 1500Gi, ephemeral-storage: 400Gi}
+          volumeMounts:
+            - {name: node-cache, mountPath: /var/venvs, subPath: venvs}
+            - {name: node-cache, mountPath: /var/tmp/neuron-compile-cache, subPath: neuron-cc/wan-train}
+            - {name: node-data, mountPath: /root/.cache/huggingface, subPath: hf}
+            - {name: node-data, mountPath: /runs, subPath: wan/train-runs}
+            - {name: node-data, mountPath: /data, subPath: wan/train-data}
+            - {name: dshm, mountPath: /dev/shm}
+            - {name: node-data, mountPath: /node, readOnly: true}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NEURON_COMPILE_CACHE_URL, value: /var/tmp/neuron-compile-cache}
+            - {name: HF_HOME, value: /root/.cache/huggingface}
+            - {name: TT_REPO, value: "TTyahavb/wan-dit-distill-neuron"}
+            - {name: TT_REF, value: "3cea07899"}
+            - {name: RUN_ID, value: "distill"}
+            - {name: REPO, value: "yahavb/wan-dit-distill-neuron"}
+            - {name: REPO_REF, value: "main"}
+            - {name: NGPU, value: "64"}
+            - {name: MODE, value: "train"}
+            - {name: DESCENT_EXTRA, value: ""}
+            - {name: WAN_STEPS, value: "200"}
+            - {name: WAN_LR, value: "1e-5"}
+            - {name: WAN_VAL_FREQ, value: "50"}
+            - {name: WAN_VAL_TRAIN_SEEDS, value: ""}
+            - {name: WAN_TRAIN_SEEDS, value: ""}
+            - {name: WAN_PROMPTS, value: ""}
+            - {name: WAN_REPEAT, value: "1"}
+            - {name: TORCHTITAN_TIME_PHASES, value: "0"}
+            - {name: WAN_BATCH_PER_RANK, value: "1"}
+            - {name: WAN_GRAD_ACCUM, value: "1"}
+            - {name: WAN_SHIFT, value: "5.0"}
+            - {name: WAN_PROMPT_DROPOUT, value: "0.1"}
+            - {name: WAN_CHECKPOINT_INTERVAL, value: "50"}
+            - {name: WAN_VAL_SEEDS, value: "0,22,44"}
+            - {name: TEACHER_SETS, value: "wan21-14b-gravity3"}
+            - {name: WAN_ATTN_Q_CHUNK, value: "1024"}
+            - {name: WAN_AC, value: "1"}
+            - name: GITHUB_TOKEN
+              valueFrom: {secretKeyRef: {name: github-token, key: GITHUB_TOKEN, optional: true}}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - {name: node-cache, hostPath: {path: /opt/wan-distill-cache, type: DirectoryOrCreate}}
+        - {name: node-data, hostPath: {path: /opt/wan-distill, type: DirectoryOrCreate}}
+        - {name: dshm, emptyDir: {medium: Memory, sizeLimit: 64Gi}}

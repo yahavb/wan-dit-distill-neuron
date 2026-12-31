@@ -1,0 +1,69 @@
+From 441f1cbeee1838b902beea1067e3b178830702ce Mon Sep 17 00:00:00 2001
+From: Yahav Biran <10661063+yahavb@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 04:33:43 -0800
+Subject: [PATCH] checkpointer: run DCP plan/metadata collectives on a gloo
+ group for sync save and load
+
+On the default Neuron group DCP's gather_object becomes a device all_gather of
+world_size x largest pickled plan (128 x 7 MB = 897 MB per rank). With the model
+and AdamW state resident that HBM allocation fails on some ranks, they leave
+the save, and the rest wait in the gather until the 600 s stall timeout.
+---
+ torchtitan/components/checkpointer/dcp.py | 20 +++++++++++++++++---
+ 1 file changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/torchtitan/components/checkpointer/dcp.py b/torchtitan/components/checkpointer/dcp.py
+index 1fd992441..e8e3acf2b 100644
+--- a/torchtitan/components/checkpointer/dcp.py
++++ b/torchtitan/components/checkpointer/dcp.py
+@@ -195,8 +195,15 @@ class CheckpointManager(BaseCheckpointManager):
+                 f"Unknown checkpoint async_mode {config.async_mode}"
+             ) from e
+ 
++        # DCP gathers every rank's pickled save/load plan to the coordinator
++        # (gather_object / scatter_object / all_gather_object). On the default
++        # accelerator group that is a device all_gather of world_size x the
++        # largest plan, e.g. 128 x 7 MB = 897 MB of HBM per rank, which fails
++        # to allocate next to the model and optimizer state. Run all DCP
++        # metadata collectives on a CPU (gloo) group; tensor data never goes
++        # through this group, each rank writes its own shards.
+         self.pg: dist.ProcessGroup | None = None
+-        if self.async_mode in (AsyncMode.ASYNC, AsyncMode.ASYNC_WITH_PINNED_MEM):
++        if dist.is_initialized():
+             self.pg = cast(dist.ProcessGroup, dist.new_group(backend="gloo"))
+ 
+         self.stager: DefaultStager | None = None
+@@ -325,6 +332,7 @@ class CheckpointManager(BaseCheckpointManager):
+                 state_dict,
+                 storage_writer=storage_writer,
+                 checkpoint_id=checkpoint_save_id,
++                process_group=self.pg,
+             )
+ 
+         # Post-Processing
+@@ -389,14 +397,20 @@ class CheckpointManager(BaseCheckpointManager):
+                 checkpoint_id, from_quantized
+             )
+ 
+-            dcp.load(hf_state_dict, storage_reader=hf_storage_reader)
++            dcp.load(
++                hf_state_dict,
++                storage_reader=hf_storage_reader,
++                process_group=self.pg,
++            )
+ 
+             state_dict = self.sd_adapter.from_hf(
+                 hf_state_dict, is_quantized_layout=from_quantized
+             )
+             states[MODEL].load_state_dict(state_dict)
+         else:
+-            dcp.load(state_dict, checkpoint_id=checkpoint_id)
++            dcp.load(
++                state_dict, checkpoint_id=checkpoint_id, process_group=self.pg
++            )
+ 
+             # TODO: Since we flatten the model states in state_dict, we need to
+             # manually call load_state_dict() for the model. Need to fix this.
+-- 
+2.56.1
+

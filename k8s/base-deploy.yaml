@@ -1,0 +1,73 @@
+# Demo, original student: Wan2.1-T2V-1.3B as released, SGLang Diffusion on 8 Trainium2 chips (half a trn2.48xlarge),
+# 32 ranks: CFG 2 x TP 4, the rest sequence parallel. About 21 s per 81-frame 832x480 video, 50 steps.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: wan-distill-serve-wan21-1p3b, namespace: default}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: wan-distill-serve, model: wan21-1p3b}}
+  template:
+    metadata:
+      labels: {app: wan-distill-serve, model: wan21-1p3b}
+    spec:
+      nodeSelector: {node.kubernetes.io/instance-type: trn2.48xlarge}
+      resourceClaims:
+        - {name: neuron, resourceClaimTemplateName: xl-lnc2}
+      containers:
+        - name: serve
+          image: public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              git clone -q "https://${GITHUB_TOKEN:+x-access-token:$GITHUB_TOKEN@}github.com/$REPO.git" /tmp/repo
+              unset GITHUB_TOKEN
+              git -C /tmp/repo checkout -q "$REPO_REF"
+              exec bash /tmp/repo/serve/serve_job.sh
+          ports: [{name: http, containerPort: 30000}]
+          securityContext: {capabilities: {add: ["SYS_NICE"]}}
+          resources:
+            claims: [{name: neuron}]
+            requests: {cpu: 64, memory: 400Gi, ephemeral-storage: 40Gi}
+            limits: {cpu: 180, memory: 1500Gi, ephemeral-storage: 80Gi}
+          volumeMounts:
+            - {name: node-cache, mountPath: /cache}
+            - {name: dshm, mountPath: /dev/shm}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
+            - {name: TORCH_DEVICE_BACKEND_AUTOLOAD, value: "0"}
+            - {name: SGLANG_NEURON_WAN_VAE_PATCH_PARALLEL_SIZE, value: "16"}
+            - {name: SERVE_NGPU, value: "32"}
+            - {name: SERVE_TP, value: "4"}
+            - {name: SERVE_HOST, value: "0.0.0.0"}
+            - {name: SGLANG_NEURON_ALLOW_WAN21, value: "1"}
+            - {name: HF_HOME, value: "/cache/hf"}
+            - {name: PLUGIN_REPO, value: "PLUGINyahavb/wan-dit-distill-neuron"}
+            - {name: PLUGIN_BRANCH, value: "vision"}
+            - {name: PLUGIN_REF, value: "cc88cec"}
+            - {name: MODEL_ID, value: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"}
+            - {name: CACHE_KEY, value: "wan21-1p3b"}
+            - {name: TRANSFORMER_DIR, value: ""}
+            - {name: REPO, value: "yahavb/wan-dit-distill-neuron"}
+            - {name: REPO_REF, value: "main"}
+            - name: GITHUB_TOKEN
+              valueFrom: {secretKeyRef: {name: github-token, key: GITHUB_TOKEN, optional: true}}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - {name: node-cache, hostPath: {path: /opt/wan-distill, type: DirectoryOrCreate}}
+        - {name: dshm, emptyDir: {medium: Memory, sizeLimit: 64Gi}}
+---
+# ClusterIP only: reachable inside the cluster, never from outside it. The demo app reaches it with
+#   kubectl port-forward svc/wan-distill-serve-wan21-1p3b <local port>:30000   (binds 127.0.0.1 on your machine)
+apiVersion: v1
+kind: Service
+metadata: {name: wan-distill-serve-wan21-1p3b, namespace: default}
+spec:
+  type: ClusterIP
+  selector: {app: wan-distill-serve, model: wan21-1p3b}
+  ports: [{name: http, port: 30000, targetPort: 30000}]
