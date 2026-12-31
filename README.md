@@ -1,6 +1,9 @@
 # Distilling a video DiT on AWS Trainium with TorchTitan, in native PyTorch
 
-<!-- teaser video goes here -->
+https://github.com/yahavb/wan-dit-distill-neuron/raw/main/docs/media/teaser.mp4
+
+[Teaser video](docs/media/teaser.mp4): the same prompt and seed sent to three models served with SGLang on trn2. The
+waits are shown 6 times faster.
 
 This repo shows a video diffusion transformer (DiT) distilled on AWS Trainium (trn2) with TorchTitan and
 torch-neuronx: plain PyTorch modules, FSDP2, activation recompute, no custom training framework. The teacher is
@@ -23,6 +26,17 @@ and `docs/results/make_figure.py` redraws it.
 
 - **The gradient is correct**, checked on Neuron by central differences on the real model, and the bf16 training
   gradient agrees with the fp32 one (cosine 0.99).
+
+## Serving cost: the student against the teacher
+
+All three models are served with SGLang Diffusion on one trn2.48xlarge (16 Trainium2 chips), 832x480, 81 frames,
+50 denoising steps, timed warm.
+
+- The 1.3B student on 8 chips makes a video in about 21 seconds: 168 chip-seconds.
+- The 14B teacher on 16 chips makes a video in about 41 seconds: 656 chip-seconds.
+- So the student is about 2x faster and uses about 3.9x less compute per video.
+
+The distilled student in the demo was trained before the attention fix below; a full run on the fixed code is next.
 
 ## A precision issue we found, and the workaround
 
