@@ -1,0 +1,16 @@
+validation step 1  held-out  mean 0.08748  sigma 0.1: 0.21914  sigma 0.3: 0.07179  sigma 0.5: 0.04489  sigma 0.7: 0.03977  sigma 0.9: 0.06180
+validation step 1  train  mean 0.09467  sigma 0.1: 0.20669  sigma 0.3: 0.07401  sigma 0.5: 0.05208  sigma 0.7: 0.05031  sigma 0.9: 0.09028
+validation step 10  held-out  mean 0.08751  sigma 0.1: 0.21728  sigma 0.3: 0.07195  sigma 0.5: 0.04522  sigma 0.7: 0.03985  sigma 0.9: 0.06324
+validation step 10  train  mean 0.09398  sigma 0.1: 0.20490  sigma 0.3: 0.07398  sigma 0.5: 0.05207  sigma 0.7: 0.05011  sigma 0.9: 0.08885
+validation step 20  held-out  mean 0.08808  sigma 0.1: 0.21818  sigma 0.3: 0.07242  sigma 0.5: 0.04539  sigma 0.7: 0.04016  sigma 0.9: 0.06427
+validation step 20  train  mean 0.09362  sigma 0.1: 0.20613  sigma 0.3: 0.07422  sigma 0.5: 0.05213  sigma 0.7: 0.05000  sigma 0.9: 0.08565
+validation step 30  held-out  mean 0.08804  sigma 0.1: 0.21820  sigma 0.3: 0.07261  sigma 0.5: 0.04568  sigma 0.7: 0.04055  sigma 0.9: 0.06316
+validation step 30  train  mean 0.09277  sigma 0.1: 0.20579  sigma 0.3: 0.07414  sigma 0.5: 0.05187  sigma 0.7: 0.04954  sigma 0.9: 0.08253
+validation step 40  held-out  mean 0.08832  sigma 0.1: 0.21907  sigma 0.3: 0.07261  sigma 0.5: 0.04558  sigma 0.7: 0.04058  sigma 0.9: 0.06376
+validation step 40  train  mean 0.09203  sigma 0.1: 0.20631  sigma 0.3: 0.07381  sigma 0.5: 0.05157  sigma 0.7: 0.04893  sigma 0.9: 0.07955
+validation step 50  held-out  mean 0.08838  sigma 0.1: 0.21748  sigma 0.3: 0.07253  sigma 0.5: 0.04579  sigma 0.7: 0.04076  sigma 0.9: 0.06534
+validation step 50  train  mean 0.09105  sigma 0.1: 0.20403  sigma 0.3: 0.07344  sigma 0.5: 0.05140  sigma 0.7: 0.04862  sigma 0.9: 0.07777
+validation step 60  held-out  mean 0.08864  sigma 0.1: 0.21769  sigma 0.3: 0.07290  sigma 0.5: 0.04594  sigma 0.7: 0.04092  sigma 0.9: 0.06577
+validation step 60  train  mean 0.09066  sigma 0.1: 0.20414  sigma 0.3: 0.07351  sigma 0.5: 0.05138  sigma 0.7: 0.04837  sigma 0.9: 0.07589
+validation step 70  held-out  mean 0.08894  sigma 0.1: 0.21787  sigma 0.3: 0.07299  sigma 0.5: 0.04622  sigma 0.7: 0.04102  sigma 0.9: 0.06661
+validation step 70  train  mean 0.09002  sigma 0.1: 0.20402  sigma 0.3: 0.07358  sigma 0.5: 0.05136  sigma 0.7: 0.04808  sigma 0.9: 0.07305

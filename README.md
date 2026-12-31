@@ -14,6 +14,12 @@ generated for three gravity scenes: tea poured from a kettle, a basketball dribb
 - **The training converges.** Fixed-noise flow-matching loss on the training video when the student memorizes one
   tea video: 0.0809, 0.0818, 0.0773, 0.0718, 0.0690 at steps 1, 10, 20, 30, 40, while the loss on held-out videos rises
   from 0.0935 to 0.1217. With 8 videos the training loss falls steadily, 4% in 60 steps.
+
+![Convergence on trn2](docs/results/convergence.svg)
+
+The numbers behind the figure are in `docs/results/convergence.csv`, the scoring logs per noise level are next to it,
+and `docs/results/make_figure.py` redraws it.
+
 - **The gradient is correct**, checked on Neuron by central differences on the real model, and the bf16 training
   gradient agrees with the fp32 one (cosine 0.99).
 
@@ -35,4 +41,4 @@ LLM training with a document mask is not affected: a mask sends the op to the ex
 
 - `attention/exact_attention.py`: the exact attention used in training.
 - `checks/sdpa_precision.py`: the precision check.
-- `docs/`: results and notes.
+- `docs/results/`: convergence numbers, scoring logs and the figure.

@@ -1,0 +1,17 @@
+run,step,training_video_loss,held_out_loss
+"One video, step size 3e-5",1,0.08093,0.09349
+"One video, step size 3e-5",10,0.08175,0.10321
+"One video, step size 3e-5",20,0.07729,0.1132
+"One video, step size 3e-5",30,0.07175,0.11502
+"One video, step size 3e-5",40,0.06903,0.12166
+"One video, step size 1e-5",1,0.08117,0.09167
+"One video, step size 1e-5",10,0.07802,0.09533
+"One video, step size 1e-5",20,0.07632,0.09988
+"Eight videos, step size 1e-5",1,0.09467,0.08748
+"Eight videos, step size 1e-5",10,0.09398,0.08751
+"Eight videos, step size 1e-5",20,0.09362,0.08808
+"Eight videos, step size 1e-5",30,0.09277,0.08804
+"Eight videos, step size 1e-5",40,0.09203,0.08832
+"Eight videos, step size 1e-5",50,0.09105,0.08838
+"Eight videos, step size 1e-5",60,0.09066,0.08864
+"Eight videos, step size 1e-5",70,0.09002,0.08894

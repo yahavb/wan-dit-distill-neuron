@@ -1,0 +1,10 @@
+validation step 1  held-out  mean 0.09349  sigma 0.1: 0.20463  sigma 0.3: 0.07421  sigma 0.5: 0.05170  sigma 0.7: 0.05018  sigma 0.9: 0.08675
+validation step 1  train  mean 0.08093  sigma 0.1: 0.18258  sigma 0.3: 0.05983  sigma 0.5: 0.04234  sigma 0.7: 0.04300  sigma 0.9: 0.07689
+validation step 10  held-out  mean 0.10321  sigma 0.1: 0.21421  sigma 0.3: 0.07785  sigma 0.5: 0.05531  sigma 0.7: 0.05609  sigma 0.9: 0.11259
+validation step 10  train  mean 0.08175  sigma 0.1: 0.19610  sigma 0.3: 0.06191  sigma 0.5: 0.04321  sigma 0.7: 0.04240  sigma 0.9: 0.06515
+validation step 20  held-out  mean 0.11320  sigma 0.1: 0.22041  sigma 0.3: 0.08172  sigma 0.5: 0.05918  sigma 0.7: 0.06219  sigma 0.9: 0.14247
+validation step 20  train  mean 0.07729  sigma 0.1: 0.19157  sigma 0.3: 0.06159  sigma 0.5: 0.04210  sigma 0.7: 0.03915  sigma 0.9: 0.05204
+validation step 30  held-out  mean 0.11502  sigma 0.1: 0.21604  sigma 0.3: 0.08072  sigma 0.5: 0.05919  sigma 0.7: 0.06378  sigma 0.9: 0.15538
+validation step 30  train  mean 0.07175  sigma 0.1: 0.18394  sigma 0.3: 0.05865  sigma 0.5: 0.03903  sigma 0.7: 0.03453  sigma 0.9: 0.04262
+validation step 40  held-out  mean 0.12166  sigma 0.1: 0.21633  sigma 0.3: 0.08254  sigma 0.5: 0.06182  sigma 0.7: 0.06874  sigma 0.9: 0.17887
+validation step 40  train  mean 0.06903  sigma 0.1: 0.18220  sigma 0.3: 0.05705  sigma 0.5: 0.03705  sigma 0.7: 0.03166  sigma 0.9: 0.03718
